@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0e7ff"/>
+      <stop offset="100%" stop-color="#c7d2fe"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg)"/>
+  <path d="M180 0 L200 45 L220 0" fill="#2563eb"/>
+  <rect x="192" y="42" width="16" height="12" rx="3" fill="#94a3b8"/>
+  <rect x="85" y="56" width="230" height="145" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="85" y="56" width="230" height="36" rx="14" fill="#1e3a8a"/>
+  <rect x="85" y="76" width="230" height="16" fill="#1e3a8a"/>
+  <text x="200" y="79" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700">CAMPUS STUDENT ID</text>
+  <rect x="103" y="106" width="54" height="68" rx="8" fill="#dbeafe" stroke="#93c5fd"/>
+  <circle cx="130" cy="129" r="13" fill="#3b82f6"/>
+  <path d="M110 164 C110 149, 150 149, 150 164" fill="#3b82f6"/>
+  <rect x="172" y="112" width="118" height="12" rx="4" fill="#1e293b"/>
+  <rect x="172" y="132" width="88" height="9" rx="4" fill="#64748b"/>
+  <rect x="172" y="148" width="102" height="9" rx="4" fill="#94a3b8"/>
+  <rect x="172" y="166" width="66" height="10" rx="4" fill="#2563eb"/>
+</svg>

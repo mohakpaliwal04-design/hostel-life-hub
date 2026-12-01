@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hostel & Daily Student Life Hub</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">🏠</div>
+        <div>
+          <h1>Hostel &amp; Student Life Hub</h1>
+          <p class="brand-sub">Mess Board • Roommate Splitter • Lost &amp; Found</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary modules">
+        <button class="nav-tab active" data-tab="mess">🍽️ Mess &amp; Canteen</button>
+        <button class="nav-tab" data-tab="expenses">💸 Expense Splitter</button>
+        <button class="nav-tab" data-tab="lostfound">🔎 Lost &amp; Found</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- =========================================================
+         TAB 1: HOSTEL MESS & CANTEEN FEEDBACK / MENU BOARD
+         ========================================================= -->
+    <section id="tab-mess" class="tab-panel active">
+      <div class="section-header">
+        <div>
+          <h2>Hostel Mess &amp; Canteen Board</h2>
+          <p class="muted">Check daily meals, rate meal quality, and flag recurring issues.</p>
+        </div>
+        <div class="header-actions">
+          <label class="toggle-pill">
+            <input type="checkbox" id="admin-mode-toggle" />
+            <span>🛡️ Admin View</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Day Selector -->
+      <div class="day-bar" id="day-bar">
+        <button class="day-btn" data-day="Monday">Mon</button>
+        <button class="day-btn" data-day="Tuesday">Tue</button>
+        <button class="day-btn" data-day="Wednesday">Wed</button>
+        <button class="day-btn" data-day="Thursday">Thu</button>
+        <button class="day-btn" data-day="Friday">Fri</button>
+        <button class="day-btn" data-day="Saturday">Sat</button>
+        <button class="day-btn" data-day="Sunday">Sun</button>
+        <button class="day-btn" data-day="All">Full Week</button>
+      </div>
+
+      <!-- Menu Cards -->
+      <div id="menu-grid" class="menu-grid"></div>
+
+      <!-- Admin Recurring Dashboard (shown when Admin View is toggled) -->
+      <div id="admin-panel" class="card admin-panel hidden">
+        <div class="card-head">
+          <div>
+            <h3>🛡️ Mess Committee Admin View — Recurring Complaints</h3>
+            <p class="muted">Issues ranked by total student impact and repeat reports.</p>
+          </div>
+          <select id="admin-status-filter" class="input-sm">
+            <option value="All">All Statuses</option>
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+        </div>
+        <div class="admin-split">
+          <div>
+            <h4 class="subhead">Top Recurring Topics</h4>
+            <div id="recurring-list" class="recurring-list"></div>
+          </div>
+          <div>
+            <h4 class="subhead">Impact by Category</h4>
+            <div id="category-bars" class="category-bars"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feedback / Complaints Section -->
+      <div class="two-col">
+        <div class="card">
+          <h3>📣 Report a Mess / Canteen Issue</h3>
+          <form id="complaint-form" class="stack-form">
+            <div class="form-row">
+              <div>
+                <label for="comp-category">Category</label>
+                <select id="comp-category" required>
+                  <option value="Taste/Quality">Taste / Quality</option>
+                  <option value="Hygiene">Hygiene</option>
+                  <option value="Quantity/Portions">Quantity / Portions</option>
+                  <option value="Timing/Service">Timing / Service</option>
+                  <option value="Equipment">Equipment / Seating</option>
+                </select>
+              </div>
+              <div>
+                <label for="comp-meal">Meal Slot</label>
+                <select id="comp-meal" required>
+                  <option value="Breakfast">Breakfast</option>
+                  <option value="Lunch">Lunch</option>
+                  <option value="Snacks">Snacks / Canteen</option>
+                  <option value="Dinner">Dinner</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="comp-topic">Issue Topic (short label)</label>
+              <input id="comp-topic" type="text" placeholder="e.g., Watery Sambar / Dal" required />
+            </div>
+            <div>
+              <label for="comp-desc">Details</label>
+              <textarea id="comp-desc" rows="3" placeholder="Describe what happened and around what time..." required></textarea>
+            </div>
+            <div>
+              <label for="comp-reporter">Your Name / Room (optional)</label>
+              <input id="comp-reporter" type="text" placeholder="e.g., Aarav (B-204)" />
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Feedback</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>📋 Recent Student Feedback</h3>
+            <span id="complaint-count" class="badge">0 issues</span>
+          </div>
+          <div id="complaints-list" class="complaints-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 2: ROOMMATE / FLAT EXPENSE SPLITTER
+         ========================================================= -->
+    <section id="tab-expenses" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Roommate / Flat Expense Splitter</h2>
+          <p class="muted">Track groceries, Wi-Fi, and late-night food orders — split evenly or item by item.</p>
+        </div>
+        <div class="header-actions">
+          <button id="open-roommate-btn" class="btn btn-secondary">+ Add Roommate</button>
+        </div>
+      </div>
+
+      <!-- KPI + Net Balances -->
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Group Spend</span>
+          <strong id="kpi-total-spend" class="kpi-value">₹0.00</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Logged Expenses</span>
+          <strong id="kpi-expense-count" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Pending Settlements</span>
+          <strong id="kpi-transfer-count" class="kpi-value">0</strong>
+        </div>
+      </div>
+
+      <div class="two-col-wide">
+        <!-- Left: Balances & Who Owes Whom -->
+        <div class="stack-col">
+          <div class="card">
+            <h3>🤝 Who Owes Whom (Simplified Settlement)</h3>
+            <p class="muted small">Minimal transfers needed to square up everyone's balance.</p>
+            <div id="transfers-list" class="transfers-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>👥 Roommate Net Balances</h3>
+            <div id="balances-list" class="balances-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>✅ Recent Settlements</h3>
+            <div id="settlements-list" class="settlements-list"></div>
+          </div>
+        </div>
+
+        <!-- Right: Add Expense + History -->
+        <div class="stack-col">
+          <div class="card">
+            <h3>➕ Add Shared Expense</h3>
+            <form id="expense-form" class="stack-form">
+              <div class="form-row">
+                <div>
+                  <label for="exp-title">Description</label>
+                  <input id="exp-title" type="text" placeholder="e.g., Late-night Domino's / Groceries" required />
+                </div>
+                <div>
+                  <label for="exp-category">Category</label>
+                  <select id="exp-category">
+                    <option value="Groceries">Groceries</option>
+                    <option value="Late-Night Food">Late-Night Food</option>
+                    <option value="Wi-Fi & Bills">Wi-Fi &amp; Bills</option>
+                    <option value="Utilities">Electricity / Water</option>
+                    <option value="Supplies">Room Supplies</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div>
+                  <label for="exp-paid-by">Paid By</label>
+                  <select id="exp-paid-by" required></select>
+                </div>
+                <div>
+                  <label for="exp-date">Date</label>
+                  <input id="exp-date" type="date" required />
+                </div>
+              </div>
+
+              <div>
+                <label>Split Method</label>
+                <div class="segmented">
+                  <button type="button" class="seg-btn active" data-split="even">Split Evenly</button>
+                  <button type="button" class="seg-btn" data-split="itemized">Split By Item</button>
+                </div>
+              </div>
+
+              <!-- Even Split Controls -->
+              <div id="even-split-box" class="split-box">
+                <div>
+                  <label for="exp-amount">Total Amount (₹)</label>
+                  <input id="exp-amount" type="number" step="0.01" min="1" placeholder="e.g., 480" />
+                </div>
+                <div>
+                  <label>Split Between</label>
+                  <div id="even-participants" class="chip-check-group"></div>
+                </div>
+              </div>
+
+              <!-- Itemized Split Controls -->
+              <div id="itemized-split-box" class="split-box hidden">
+                <div class="itemized-head">
+                  <label>Line Items &amp; Who Shared Each</label>
+                  <button type="button" id="add-line-item-btn" class="btn btn-sm btn-secondary">+ Add Item</button>
+                </div>
+                <div id="line-items-container" class="line-items-container"></div>
+                <div class="itemized-total">
+                  Computed Total: <strong id="itemized-computed-total">₹0.00</strong>
+                </div>
+              </div>
+
+              <div>
+                <label for="exp-notes">Notes (optional)</label>
+                <input id="exp-notes" type="text" placeholder="e.g., Weekend snack order" />
+              </div>
+
+              <button type="submit" class="btn btn-primary">Save Expense</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>🧾 Expense Ledger</h3>
+            <div id="expenses-list" class="expenses-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 3: CAMPUS LOST & FOUND BOARD
+         ========================================================= -->
+    <section id="tab-lostfound" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Campus Lost &amp; Found Noticeboard</h2>
+          <p class="muted">Post lost or found ID cards, chargers, books, and toggle items once claimed.</p>
+        </div>
+        <div class="header-actions">
+          <button id="open-lf-modal-btn" class="btn btn-primary">+ Post Lost / Found Item</button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="card filter-bar">
+        <input id="lf-search" type="search" placeholder="Search item, location, or poster..." />
+        <select id="lf-type-filter">
+          <option value="All">All Posts</option>
+          <option value="Lost">Lost Only</option>
+          <option value="Found">Found Only</option>
+        </select>
+        <select id="lf-status-filter">
+          <option value="All">Active &amp; Claimed</option>
+          <option value="Active">Unclaimed Only</option>
+          <option value="Claimed">Claimed Only</option>
+        </select>
+        <select id="lf-cat-filter">
+          <option value="All">All Categories</option>
+          <option value="ID Card">ID Card</option>
+          <option value="Charger / Electronics">Charger / Electronics</option>
+          <option value="Books & Notes">Books &amp; Notes</option>
+          <option value="Keys & Wallet">Keys &amp; Wallet</option>
+          <option value="Bottle / Accessories">Bottle / Accessories</option>
+        </select>
+      </div>
+
+      <div id="lf-grid" class="lf-grid"></div>
+    </section>
+  </main>
+
+  <!-- Modal: Edit Menu Item (Admin) -->
+  <div id="menu-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="menu-modal-title">Edit Menu Slot</h3>
+        <button class="icon-btn" data-close-modal="menu-modal">✕</button>
+      </div>
+      <form id="menu-edit-form" class="stack-form">
+        <input type="hidden" id="edit-menu-id" />
+        <div>
+          <label for="edit-menu-items">Menu Items</label>
+          <textarea id="edit-menu-items" rows="3" required></textarea>
+        </div>
+        <div>
+          <label for="edit-menu-timing">Serving Timings</label>
+          <input id="edit-menu-timing" type="text" required />
+        </div>
+        <div>
+          <label for="edit-menu-note">Tag / Note</label>
+          <input id="edit-menu-note" type="text" />
+        </div>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="edit-menu-special" />
+          <span>Mark as Hostel/Canteen Special</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="menu-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Menu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Roommate -->
+  <div id="roommate-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Add Roommate / Flatmate</h3>
+        <button class="icon-btn" data-close-modal="roommate-modal">✕</button>
+      </div>
+      <form id="roommate-form" class="stack-form">
+        <div>
+          <label for="rm-name">Name</label>
+          <input id="rm-name" type="text" placeholder="e.g., Vikram" required />
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="rm-room">Room / Flat</label>
+            <input id="rm-room" type="text" value="B-204" />
+          </div>
+          <div>
+            <label for="rm-color">Badge Color</label>
+            <input id="rm-color" type="color" value="#ec4899" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="roommate-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Roommate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Post Lost / Found Item -->
+  <div id="lf-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Post to Lost &amp; Found Board</h3>
+        <button class="icon-btn" data-close-modal="lf-modal">✕</button>
+      </div>
+      <form id="lf-form" class="stack-form" enctype="multipart/form-data">
+        <div class="form-row">
+          <div>
+            <label for="lf-post-type">Post Type</label>
+            <select id="lf-post-type" name="post_type" required>
+              <option value="Lost">Lost (I lost something)</option>
+              <option value="Found">Found (I found something)</option>
+            </select>
+          </div>
+          <div>
+            <label for="lf-category">Category</label>
+            <select id="lf-category" name="category" required>
+              <option value="ID Card">ID Card</option>
+              <option value="Charger / Electronics">Charger / Electronics</option>
+              <option value="Books & Notes">Books &amp; Notes</option>
+              <option value="Keys & Wallet">Keys &amp; Wallet</option>
+              <option value="Bottle / Accessories">Bottle / Accessories</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="lf-title">Item Title</label>
+          <input id="lf-title" name="title" type="text" placeholder="e.g., Black Dell 65W Laptop Charger" required />
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="lf-location">Location</label>
+            <input id="lf-location" name="location" type="text" placeholder="e.g., Library 2nd Floor" required />
+          </div>
+          <div>
+            <label for="lf-poster">Your Name</label>
+            <input id="lf-poster" name="poster_name" type="text" placeholder="e.g., Diya Nair" required />
+          </div>
+        </div>
+        <div>
+          <label for="lf-contact">Contact Info</label>
+          <input id="lf-contact" name="contact_info" type="text" placeholder="Phone, hostel room, or email" required />
+        </div>
+        <div>
+          <label for="lf-desc">Description / Identifying Marks</label>
+          <textarea id="lf-desc" name="description" rows="2" placeholder="Color, stickers, lanyard, etc."></textarea>
+        </div>
+        <div>
+          <label for="lf-photo">Photo (optional, PNG/JPG/WEBP)</label>
+          <input id="lf-photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="lf-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish Notice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
